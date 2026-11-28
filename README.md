@@ -61,7 +61,7 @@ Later I searched for a published dataset of limb bone measurements for living ma
 | make_plots.R, make_slide_figures.R | Pull data from mammals.db with a JOIN and make the figures. |
 | make_femur_ttests.R | Compares my body mass data with the femur dataset, repeats the litter size and relative litter mass analyses using femur size, and runs all the t-tests. |
 | ttest_results.csv | The results of every t-test. |
-| make_confounder_ttests.R | Tests whether vertebrate-eaters and herbivores of the same body size differ in young per year, pregnancy length, and nursing length (Welch t-tests). Uses litters per year, gestation length, and weaning age from COMBINE (PNC R package). |
+| make_confounder_ttests.R | Tests whether vertebrate-eaters and omnivores differ from herbivores of the same body size in young per year, pregnancy length, and nursing length (Welch t-tests). Uses litters per year, gestation length, and weaning age from COMBINE (PNC R package). |
 | confounder_ttests.csv | Results of the confounder t-tests. |
 | make_pgls.R | Repeats the litter size and relative litter mass analyses with PGLS, which accounts for relatedness between species. Needs Complete_phylogeny.nex (see Data sources). |
 | pgls_results.csv | Results of the PGLS models. |
@@ -157,13 +157,20 @@ Some values in my database were estimated instead of measured. I used the same r
  
 - Litter size not measured vs measured: no difference (p = 0.36). The estimated litter sizes do not bias my results.
 - Diet estimated from related species vs observed: there is a small difference (p < 0.001), so I repeated the vertebrate-eater vs herbivore test using only species with observed diets. The result was the same (p < 0.001), so the estimated diets do not change my main result.
-### Tests 9–11: Do other reproductive traits explain the difference? (Welch t-tests)
+### Tests 9–14: Do other reproductive traits explain the difference? (Welch t-tests)
  
-I only measured 1 litter, but species also differ in how many litters they have per year, how long pregnancy lasts, and how long mothers nurse. I used litters per year, gestation length, and weaning age from COMBINE and ran the same 2 steps (remove the effect of body mass, then Welch t-test), comparing vertebrate-eaters with herbivores. Results are in confounder_ttests.csv.
+I only measured 1 litter, but species also differ in how many litters they have per year, how long pregnancy lasts, and how long mothers nurse. I used litters per year, gestation length, and weaning age from COMBINE and ran the same 2 steps (remove the effect of body mass, then Welch t-test), comparing vertebrate-eaters with herbivores and omnivores with herbivores. Each comparison is done separately, so the vertebrate-eater results are unchanged. Results are in confounder_ttests.csv.
  
+Vertebrate-eaters vs herbivores:
 - Young per year (litter size × litters per year): vertebrate-eaters have 1.22× more (p = 0.013). This is smaller than the difference per litter because vertebrate-eaters have fewer litters per year.
-- Pregnancy length: vertebrate-eaters' pregnancies are about 12% shorter (p = 0.03).
+- Pregnancy length: about 12% shorter (p = 0.03).
 - Nursing length: no significant difference (p = 0.21).
+ 
+Omnivores vs herbivores:
+- Young per year: 1.10× more (p = 0.044).
+- Pregnancy length: about 7% shorter (p = 0.028).
+- Nursing length: no significant difference (p = 0.17).
+ 
 ## Femur results
  
 Using femur circumference instead of body mass gave similar results (make_femur_ttests.R):
@@ -271,6 +278,10 @@ COMBINE lists the murine mouse opossum (Marmosa murina) at 518 g, but the animal
  
 ## References
  
+Bekoff M, Daniels TJ, Gittleman JL (1984). Life history patterns and the comparative social ecology of carnivores. Annual Review of Ecology and Systematics 15: 191–232.
+ 
+Bielby J, Mace GM, Bininda-Emonds ORP, Cardillo M, Gittleman JL, Jones KE, Orme CDL, Purvis A (2007). The fast-slow continuum in mammalian life history: an empirical reevaluation. American Naturalist 169: 748–757.
+ 
 Campione NE, Evans DC (2012). A universal scaling relationship between body mass and proximal limb bone dimensions in quadrupedal terrestrial tetrapods. BMC Biology 10: 60.
  
 Carbone C, Mace GM, Roberts SC, Macdonald DW (1999). Energetic constraints on the diet of terrestrial carnivores. Nature 402: 286–288.
@@ -283,6 +294,8 @@ Derrickson EM (1992). Comparative reproductive strategies of altricial and preco
  
 Faurby S et al. (2018). PHYLACINE 1.2: The Phylogenetic Atlas of Mammal Macroecology. Ecology 99: 2626.
  
+Felsenstein J (1985). Phylogenies and the comparative method. American Naturalist 125: 1–15.
+ 
 Ho LST, Ané C (2014). A linear-time algorithm for Gaussian and non-Gaussian trait evolution models. Systematic Biology 63: 397–408.
  
 Jones KE et al. (2009). PanTHERIA: a species-level database of life history, ecology, and geography of extant and recently extinct mammals. Ecology 90: 2648.
@@ -291,7 +304,7 @@ Kronmal RA (1993). Spurious correlation and the fallacy of the ratio standard re
  
 Martin RD, MacLarnon AM (1985). Gestation period, neonatal size and maternal investment in placental mammals. Nature 313: 220–223.
  
-McNab BK (2019). What determines the basal rate of metabolism? Journal of Experimental Biology 222: jeb205591.
+McNab BK (1986). The influence of food habits on the energetics of eutherian mammals. Ecological Monographs 56: 1–19.
  
 Pagel M (1999). Inferring the historical patterns of biological evolution. Nature 401: 877–884.
  
@@ -304,4 +317,3 @@ Soria CD et al. (2021). COMBINE: a coalesced mammal database of intrinsic and ex
 Tuomi J (1980). Mammalian reproductive strategies: a generalized relation of litter size to body size. Oecologia 45: 39–44.
  
 Wilman H et al. (2014). EltonTraits 1.0: Species-level foraging attributes of the world's birds and mammals. Ecology 95: 2027.
- 
