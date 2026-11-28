@@ -119,6 +119,17 @@ graph6 <- ggplot(fem3, aes(femur_circumference_mm, litter_size_n, color = group_
   my_theme
 ggsave("graph6_femur_litter.png", graph6, width = 9, height = 6, dpi = 200)
 
+# relative litter mass vs femur circumference (placental herbivores and vertebrate-eaters)
+fem_rlm <- droplevels(subset(fem3, placental == "Y" & !is.na(log10_prop_investment) &
+                               group %in% c("Herbivores", "Vertebrate-eaters")))
+print(table(fem_rlm$group))   # 67 herbivores, 27 vertebrate-eaters
+print(anova(lm(log10_prop_investment ~ log_fc + group, data = fem_rlm),
+            lm(log10_prop_investment ~ log_fc * group, data = fem_rlm)))   # slopes: P = 0.55
+fem_rlm_shared <- lm(log10_prop_investment ~ log_fc + group, data = fem_rlm)
+print(summary(fem_rlm_shared))
+cat("vertebrate-eaters vs herbivores at same femur size:",
+    round(10^coef(fem_rlm_shared)["groupVertebrate-eaters"], 2), "x relative litter mass\n")   # 0.50 = 50% lighter
+
 # ---------- PART 3: t-tests on size-corrected traits (all species) ----------
 # step 1: remove the effect of body mass (residuals from one line through all species)
 # step 2: Welch t-test on those residuals between two groups

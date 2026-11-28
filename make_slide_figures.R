@@ -96,6 +96,19 @@ graph3 <- ggplot(res, aes(adult_mass_g, prop_investment, color = diet)) +
   my_theme
 ggsave("graph3_results.png", graph3, width = 8, height = 5.5, dpi = 200)
 
+# relative litter mass: do slopes differ, and how much lighter are vertebrate-eaters' litters?
+res$diet <- factor(res$diet, levels = c("Herbivores", "Vertebrate-eaters"))
+for (g in levels(res$diet)) {
+  fit <- lm(log10_prop_investment ~ log10_mass, data = subset(res, diet == g))
+  cat(g, ": n =", sum(res$diet == g), " slope =", round(coef(fit)[2], 3), "\n")
+}
+print(anova(lm(log10_prop_investment ~ log10_mass + diet, data = res),
+            lm(log10_prop_investment ~ log10_mass * diet, data = res)))   # F1,462 = 2.40, P = 0.12
+rlm_shared <- lm(log10_prop_investment ~ log10_mass + diet, data = res)
+print(summary(rlm_shared))
+cat("vertebrate-eaters vs herbivores at the same body mass:",
+    round(10^coef(rlm_shared)["dietVertebrate-eaters"], 2), "x relative litter mass\n")   # 0.73 = 27% lighter
+
 
 # ---------- GRAPH 4 (results slide): litter size vs body mass, all species ----------
 lit <- subset(mydata, diet_detailed %in% c("herbivore", "omnivore", "carnivore_invertebrate", "carnivore_vertebrate"))
@@ -113,6 +126,21 @@ for (g in levels(lit$group)) {
 lit$group <- relevel(lit$group, "Herbivores")
 print(anova(lm(log10(litter_size_n) ~ log10_mass + group, data = lit),
             lm(log10(litter_size_n) ~ log10_mass * group, data = lit)))
+
+# main H1 test: only the 3 groups in the hypothesis (herbivores, omnivores, vertebrate-eaters)
+lit3 <- droplevels(subset(lit, group != "Invertebrate-eaters"))
+for (g in levels(lit3$group)) {
+  fit <- lm(log10(litter_size_n) ~ log10_mass, data = subset(lit3, group == g))
+  cat(g, ": slope =", round(coef(fit)[2], 3), "+/-", round(summary(fit)$coefficients[2, 2], 3), "(s.e.m.)\n")
+}
+print(anova(lm(log10(litter_size_n) ~ log10_mass + group, data = lit3),
+            lm(log10(litter_size_n) ~ log10_mass * group, data = lit3)))   # F2,2615 = 0.53, P = 0.59
+print(summary(lm(log10(litter_size_n) ~ log10_mass * group, data = lit3))) # vertebrate-eater slope vs herbivores: P = 0.53
+# H2: litter size at the same body mass (shared slope)
+shared3 <- lm(log10(litter_size_n) ~ log10_mass + group, data = lit3)
+print(summary(shared3))
+cat("times more young than herbivores at the same body mass:\n")
+print(round(10^coef(shared3)[c("groupOmnivores", "groupVertebrate-eaters")], 2))   # 1.23 and 1.49
 
 graph4 <- ggplot(lit, aes(adult_mass_g, litter_size_n, color = group)) +
   geom_point(alpha = 0.25, size = 1.4) +
